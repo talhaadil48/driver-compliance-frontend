@@ -191,9 +191,9 @@ export default function ExpiryTrackingPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
               <tr>
-                <th className="py-3.5 px-6">Council</th>
                 <th className="py-3.5 px-6">Driver ID</th>
                 <th className="py-3.5 px-6">Name</th>
+                <th className="py-3.5 px-6">Council</th>
                 <th className="py-3.5 px-6">Field / Certification</th>
                 <th className="py-3.5 px-6">Recorded Date</th>
                 <th className="py-3.5 px-6">Urgency Status</th>
@@ -214,6 +214,20 @@ export default function ExpiryTrackingPage() {
                   const council = (item.council_affiliation || "BOTH").toUpperCase();
                   return (
                   <tr key={`${item.driver_id}-${item.field_key}-${idx}`} className="hover:bg-slate-50/50 transition">
+                    <td className="py-3.5 px-6 font-mono text-xs font-bold text-slate-800 whitespace-nowrap">
+                      {item.driver_callsign ? (
+                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-800">
+                          {item.driver_callsign}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 italic font-sans font-normal">—</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-6 font-semibold text-slate-900 whitespace-nowrap">
+                      <Link href={`/drivers/${item.driver_id}`} className="hover:text-indigo-600 transition">
+                        {item.driver_name}
+                      </Link>
+                    </td>
                     <td className="py-3.5 px-6 whitespace-nowrap">
                       {council === "DCC" && (
                         <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
@@ -235,20 +249,6 @@ export default function ExpiryTrackingPage() {
                           None
                         </span>
                       )}
-                    </td>
-                    <td className="py-3.5 px-6 font-mono text-xs font-bold text-slate-800 whitespace-nowrap">
-                      {item.driver_callsign ? (
-                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-800">
-                          {item.driver_callsign}
-                        </span>
-                      ) : (
-                        <span className="text-slate-400 italic font-sans font-normal">—</span>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-6 font-semibold text-slate-900 whitespace-nowrap">
-                      <Link href={`/drivers/${item.driver_id}`} className="hover:text-indigo-600 transition">
-                        {item.driver_name}
-                      </Link>
                     </td>
                     <td className="py-3.5 px-6 font-medium">
                       {item.field_name}

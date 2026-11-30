@@ -229,8 +229,8 @@ export default function DriversPage() {
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
               <tr>
                 <th className="py-3.5 px-6">ID</th>
-                <th className="py-3.5 px-6">Council</th>
                 <th className="py-3.5 px-6">Personnel Full Name</th>
+                <th className="py-3.5 px-6">Council</th>
                 <th className="py-3.5 px-6">Role / Type</th>
                 <th className="py-3.5 px-6">Compliance Status</th>
                 <th className="py-3.5 px-6">Uploaded Docs</th>
@@ -266,15 +266,6 @@ export default function DriversPage() {
                         <span className="text-slate-400 italic">Not set</span>
                       )}
                     </td>
-                    <td className="py-4 px-6 whitespace-nowrap">
-                      {(() => {
-                        const c = (d.council_affiliation || "BOTH").toUpperCase();
-                        if (c === "DCC") return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">DCC</span>;
-                        if (c === "SCC") return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200">SCC</span>;
-                        if (c === "BOTH") return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">DCC &amp; SCC</span>;
-                        return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">None</span>;
-                      })()}
-                    </td>
                     <td className="py-4 px-6">
                       <Link
                         href={`/drivers/${d.id}`}
@@ -283,6 +274,15 @@ export default function DriversPage() {
                         <span>{d.full_name}</span>
                         <ExternalLink className="w-3.5 h-3.5 opacity-50" />
                       </Link>
+                    </td>
+                    <td className="py-4 px-6 whitespace-nowrap">
+                      {(() => {
+                        const c = (d.council_affiliation || "BOTH").toUpperCase();
+                        if (c === "DCC") return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">DCC</span>;
+                        if (c === "SCC") return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200">SCC</span>;
+                        if (c === "BOTH") return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">DCC &amp; SCC</span>;
+                        return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">None</span>;
+                      })()}
                     </td>
                     <td className="py-4 px-6">
                       <span
