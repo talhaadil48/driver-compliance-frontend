@@ -408,6 +408,94 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
               </div>
             </div>
           </div>
+
+          {/* Top-Right Council Badges (DCC / SCC) & Expiry */}
+          {(() => {
+            const council = (driver.council_affiliation || "BOTH").toUpperCase();
+            if (council === "NONE") return null;
+            const dccEval = comp?.fields_evaluation.find((f) => f.key === "dcc_clearance_expiry");
+            const sccEval = comp?.fields_evaluation.find((f) => f.key === "scc_badge_expiry");
+
+            return (
+              <div className="flex flex-wrap items-center gap-2.5">
+                {(council === "DCC" || council === "BOTH") && (
+                  <div
+                    className={`px-3.5 py-2 rounded-xl border min-w-[130px] ${
+                      dccEval?.color === "red"
+                        ? "bg-rose-50 border-rose-200"
+                        : dccEval?.color === "yellow"
+                        ? "bg-amber-50 border-amber-200"
+                        : dccEval?.color === "green"
+                        ? "bg-emerald-50 border-emerald-200"
+                        : "bg-sky-50/70 border-sky-200"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-black tracking-wide text-slate-900">DCC</span>
+                      {dccEval && dccEval.status !== "NOT_APPLICABLE" && (
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                            dccEval.color === "red"
+                              ? "bg-rose-100 text-rose-700"
+                              : dccEval.color === "yellow"
+                              ? "bg-amber-100 text-amber-700"
+                              : "bg-emerald-100 text-emerald-700"
+                          }`}
+                        >
+                          {dccEval.status === "EXPIRED"
+                            ? "Expired"
+                            : dccEval.status === "EXPIRING_SOON"
+                            ? `${dccEval.days_remaining}d left`
+                            : "Valid"}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] font-mono font-semibold text-slate-700 mt-0.5">
+                      {driver.dcc_clearance_expiry ? formatDateUK(driver.dcc_clearance_expiry) : <span className="text-slate-400 font-sans italic font-normal">No expiry set</span>}
+                    </div>
+                  </div>
+                )}
+
+                {(council === "SCC" || council === "BOTH") && (
+                  <div
+                    className={`px-3.5 py-2 rounded-xl border min-w-[130px] ${
+                      sccEval?.color === "red"
+                        ? "bg-rose-50 border-rose-200"
+                        : sccEval?.color === "yellow"
+                        ? "bg-amber-50 border-amber-200"
+                        : sccEval?.color === "green"
+                        ? "bg-emerald-50 border-emerald-200"
+                        : "bg-violet-50/70 border-violet-200"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-black tracking-wide text-slate-900">SCC</span>
+                      {sccEval && sccEval.status !== "NOT_APPLICABLE" && (
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                            sccEval.color === "red"
+                              ? "bg-rose-100 text-rose-700"
+                              : sccEval.color === "yellow"
+                              ? "bg-amber-100 text-amber-700"
+                              : "bg-emerald-100 text-emerald-700"
+                          }`}
+                        >
+                          {sccEval.status === "EXPIRED"
+                            ? "Expired"
+                            : sccEval.status === "EXPIRING_SOON"
+                            ? `${sccEval.days_remaining}d left`
+                            : "Valid"}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] font-mono font-semibold text-slate-700 mt-0.5">
+                      {driver.scc_badge_expiry ? formatDateUK(driver.scc_badge_expiry) : <span className="text-slate-400 font-sans italic font-normal">No expiry set</span>}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </div>
 
@@ -520,88 +608,6 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* Council Badges (DCC / SCC) & Expiry Dates */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center justify-between">
-              <span>Council Badges &amp; Expiry (DCC / SCC)</span>
-              <span className="text-[11px] font-normal text-slate-400">
-                School contract council clearances
-              </span>
-            </h3>
-
-            {(() => {
-              const council = (driver.council_affiliation || "BOTH").toUpperCase();
-              const dccEval = comp?.fields_evaluation.find((f) => f.key === "dcc_clearance_expiry");
-              const sccEval = comp?.fields_evaluation.find((f) => f.key === "scc_badge_expiry");
-
-              if (council === "NONE") {
-                return (
-                  <p className="text-xs text-slate-400 italic">
-                    No council affiliation assigned. Select DCC or SCC below to track council badge expiry dates.
-                  </p>
-                );
-              }
-
-              return (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {(council === "DCC" || council === "BOTH") && (
-                    <div
-                      className={`p-4 rounded-xl border flex items-center justify-between ${
-                        dccEval?.color === "red"
-                          ? "bg-rose-50/70 border-rose-200"
-                          : dccEval?.color === "yellow"
-                          ? "bg-amber-50/70 border-amber-200"
-                          : dccEval?.color === "green"
-                          ? "bg-emerald-50/70 border-emerald-200"
-                          : "bg-sky-50/60 border-sky-200"
-                      }`}
-                    >
-                      <div>
-                        <div className="text-xl font-black tracking-wide text-slate-900">DCC</div>
-                        <div className="text-[11px] text-slate-500">Derbyshire County Council</div>
-                        <div className="mt-1.5 text-sm font-mono font-bold text-slate-800">
-                          {driver.dcc_clearance_expiry ? (
-                            <>Expiry: {formatDateUK(driver.dcc_clearance_expiry)}</>
-                          ) : (
-                            <span className="text-slate-400 font-sans italic text-xs font-normal">Expiry date not entered</span>
-                          )}
-                        </div>
-                      </div>
-                      {dccEval && <StatusBadge status={dccEval.status} label={dccEval.label} size="sm" />}
-                    </div>
-                  )}
-
-                  {(council === "SCC" || council === "BOTH") && (
-                    <div
-                      className={`p-4 rounded-xl border flex items-center justify-between ${
-                        sccEval?.color === "red"
-                          ? "bg-rose-50/70 border-rose-200"
-                          : sccEval?.color === "yellow"
-                          ? "bg-amber-50/70 border-amber-200"
-                          : sccEval?.color === "green"
-                          ? "bg-emerald-50/70 border-emerald-200"
-                          : "bg-violet-50/60 border-violet-200"
-                      }`}
-                    >
-                      <div>
-                        <div className="text-xl font-black tracking-wide text-slate-900">SCC</div>
-                        <div className="text-[11px] text-slate-500">Staffordshire County Council</div>
-                        <div className="mt-1.5 text-sm font-mono font-bold text-slate-800">
-                          {driver.scc_badge_expiry ? (
-                            <>Expiry: {formatDateUK(driver.scc_badge_expiry)}</>
-                          ) : (
-                            <span className="text-slate-400 font-sans italic text-xs font-normal">Expiry date not entered</span>
-                          )}
-                        </div>
-                      </div>
-                      {sccEval && <StatusBadge status={sccEval.status} label={sccEval.label} size="sm" />}
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
           </div>
 
           {/* Form: Personal Info & Expiry Dates */}
