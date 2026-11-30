@@ -45,7 +45,7 @@ export default function ExpiryTrackingPage() {
 
   const filteredAlerts = alerts.filter((item) => {
     if (councilFilter !== "ALL") {
-      const c = (item.council_affiliation || "BOTH").toUpperCase();
+      const c = (item.council_affiliation || "NONE").toUpperCase();
       if (c !== councilFilter) return false;
     }
     if (!searchQuery.trim()) return true;
@@ -162,6 +162,7 @@ export default function ExpiryTrackingPage() {
             <option value="DCC">DCC</option>
             <option value="SCC">SCC</option>
             <option value="BOTH">DCC &amp; SCC</option>
+            <option value="NONE">None</option>
           </select>
 
           <select
@@ -211,7 +212,7 @@ export default function ExpiryTrackingPage() {
                 </tr>
               ) : (
                 filteredAlerts.map((item, idx) => {
-                  const council = (item.council_affiliation || "BOTH").toUpperCase();
+                  const council = (item.council_affiliation || "NONE").toUpperCase();
                   return (
                   <tr key={`${item.driver_id}-${item.field_key}-${idx}`} className="hover:bg-slate-50/50 transition">
                     <td className="py-3.5 px-6 font-mono text-xs font-bold text-slate-800 whitespace-nowrap">

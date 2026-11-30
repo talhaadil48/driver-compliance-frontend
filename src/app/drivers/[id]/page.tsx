@@ -65,7 +65,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
     phone: "",
     address: "",
     notes: "",
-    council_affiliation: "BOTH",
+    council_affiliation: "NONE",
     dbs_update_service_expiry: "",
     safeguarding_expiry: "",
     first_aid_expiry: "",
@@ -104,7 +104,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
         phone: data.phone || "",
         address: data.address || "",
         notes: data.notes || "",
-        council_affiliation: data.council_affiliation || "BOTH",
+        council_affiliation: data.council_affiliation || "NONE",
         dbs_update_service_expiry: data.dbs_update_service_expiry || "",
         safeguarding_expiry: data.safeguarding_expiry || "",
         first_aid_expiry: data.first_aid_expiry || "",
@@ -154,7 +154,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
         phone: tabAData.phone.trim() || null,
         address: tabAData.address.trim() || null,
         notes: tabAData.notes.trim() || null,
-        council_affiliation: tabAData.council_affiliation || "BOTH",
+        council_affiliation: tabAData.council_affiliation || "NONE",
         dbs_update_service_expiry: tabAData.dbs_update_service_expiry || null,
         safeguarding_expiry: tabAData.safeguarding_expiry || null,
         first_aid_expiry: tabAData.first_aid_expiry || null,
@@ -411,7 +411,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
 
           {/* Top-Right Council Badges (DCC / SCC) & Expiry */}
           {(() => {
-            const council = (driver.council_affiliation || "BOTH").toUpperCase();
+            const council = (driver.council_affiliation || "NONE").toUpperCase();
             if (council === "NONE") return null;
             const dccEval = comp?.fields_evaluation.find((f) => f.key === "dcc_clearance_expiry");
             const sccEval = comp?.fields_evaluation.find((f) => f.key === "scc_badge_expiry");

@@ -45,7 +45,7 @@ export default function DashboardPage() {
   const filteredAlerts = expiryAlerts.filter((item) => {
     if (alertFilter !== "ALL" && item.status !== alertFilter) return false;
     if (councilFilter !== "ALL") {
-      const c = (item.council_affiliation || "BOTH").toUpperCase();
+      const c = (item.council_affiliation || "NONE").toUpperCase();
       if (c !== councilFilter) return false;
     }
     return true;
@@ -206,6 +206,7 @@ export default function DashboardPage() {
               <option value="DCC">DCC</option>
               <option value="SCC">SCC</option>
               <option value="BOTH">DCC &amp; SCC</option>
+              <option value="NONE">None</option>
             </select>
 
             {["ALL", "EXPIRED", "EXPIRING_SOON", "MISSING"].map((f) => (
@@ -251,7 +252,7 @@ export default function DashboardPage() {
                 </tr>
               ) : (
                 filteredAlerts.map((alert, idx) => {
-                  const council = (alert.council_affiliation || "BOTH").toUpperCase();
+                  const council = (alert.council_affiliation || "NONE").toUpperCase();
                   return (
                   <tr key={`${alert.driver_id}-${alert.field_key}-${idx}`} className="hover:bg-slate-50/50 transition">
                     <td className="py-3.5 px-6 font-mono text-xs font-bold text-slate-800 whitespace-nowrap">

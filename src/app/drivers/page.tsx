@@ -41,7 +41,7 @@ export default function DriversPage() {
     phone: "",
     address: "",
     notes: "",
-    council_affiliation: "BOTH",
+    council_affiliation: "NONE",
     dbs_update_service_expiry: "",
     safeguarding_expiry: "",
     first_aid_expiry: "",
@@ -96,7 +96,7 @@ export default function DriversPage() {
         phone: formData.phone.trim() || null,
         address: formData.address.trim() || null,
         notes: formData.notes.trim() || null,
-        council_affiliation: formData.council_affiliation || "BOTH",
+        council_affiliation: formData.council_affiliation || "NONE",
         dbs_update_service_expiry: formData.dbs_update_service_expiry || null,
         safeguarding_expiry: formData.safeguarding_expiry || null,
         first_aid_expiry: formData.first_aid_expiry || null,
@@ -122,7 +122,7 @@ export default function DriversPage() {
         phone: "",
         address: "",
         notes: "",
-        council_affiliation: "BOTH",
+        council_affiliation: "NONE",
         dbs_update_service_expiry: "",
         safeguarding_expiry: "",
         first_aid_expiry: "",
@@ -188,6 +188,7 @@ export default function DriversPage() {
               <option value="DCC">DCC</option>
               <option value="SCC">SCC</option>
               <option value="BOTH">DCC &amp; SCC</option>
+              <option value="NONE">None</option>
             </select>
 
             <select
@@ -240,7 +241,7 @@ export default function DriversPage() {
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {loading && drivers.length === 0 ? (
                 <TableLoader colSpan={7} rows={4} message="Loading fleet personnel roster..." />
-              ) : drivers.filter((d) => councilFilter === "ALL" || (d.council_affiliation || "BOTH").toUpperCase() === councilFilter).length === 0 ? (
+              ) : drivers.filter((d) => councilFilter === "ALL" || (d.council_affiliation || "NONE").toUpperCase() === councilFilter).length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-slate-400 text-xs">
                     No records match the current filters.
@@ -248,7 +249,7 @@ export default function DriversPage() {
                 </tr>
               ) : (
                 drivers
-                  .filter((d) => councilFilter === "ALL" || (d.council_affiliation || "BOTH").toUpperCase() === councilFilter)
+                  .filter((d) => councilFilter === "ALL" || (d.council_affiliation || "NONE").toUpperCase() === councilFilter)
                   .map((d) => (
                   <tr key={d.id} className="hover:bg-slate-50/50 transition">
                     <td className="py-4 px-6 font-mono text-xs">
@@ -277,7 +278,7 @@ export default function DriversPage() {
                     </td>
                     <td className="py-4 px-6 whitespace-nowrap">
                       {(() => {
-                        const c = (d.council_affiliation || "BOTH").toUpperCase();
+                        const c = (d.council_affiliation || "NONE").toUpperCase();
                         if (c === "DCC") return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">DCC</span>;
                         if (c === "SCC") return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200">SCC</span>;
                         if (c === "BOTH") return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">DCC &amp; SCC</span>;
