@@ -90,6 +90,7 @@ export interface Driver {
   first_aid_expiry?: string | null;
   autism_awareness_expiry?: string | null;
   autism_awareness_expiry_enabled: boolean;
+  challenging_behaviour_expiry?: string | null;
   dcc_clearance_expiry?: string | null;
   scc_badge_expiry?: string | null;
 

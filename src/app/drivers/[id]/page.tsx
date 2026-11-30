@@ -71,6 +71,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
     first_aid_expiry: "",
     autism_awareness_expiry: "",
     autism_awareness_expiry_enabled: true,
+    challenging_behaviour_expiry: "",
     dcc_clearance_expiry: "",
     scc_badge_expiry: "",
   });
@@ -110,6 +111,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
         first_aid_expiry: data.first_aid_expiry || "",
         autism_awareness_expiry: data.autism_awareness_expiry || "",
         autism_awareness_expiry_enabled: data.autism_awareness_expiry_enabled ?? true,
+        challenging_behaviour_expiry: data.challenging_behaviour_expiry || "",
         dcc_clearance_expiry: data.dcc_clearance_expiry || "",
         scc_badge_expiry: data.scc_badge_expiry || "",
       });
@@ -160,6 +162,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
         first_aid_expiry: tabAData.first_aid_expiry || null,
         autism_awareness_expiry: tabAData.autism_awareness_expiry || null,
         autism_awareness_expiry_enabled: tabAData.autism_awareness_expiry_enabled ?? true,
+        challenging_behaviour_expiry: tabAData.challenging_behaviour_expiry || null,
         dcc_clearance_expiry: tabAData.dcc_clearance_expiry || null,
         scc_badge_expiry: tabAData.scc_badge_expiry || null,
       };
@@ -574,7 +577,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {comp?.fields_evaluation
                 .filter((field) => {
-                  if (field.key === "autism_awareness_expiry" && !field.date) return false;
+                  if ((field.key === "autism_awareness_expiry" || field.key === "challenging_behaviour_expiry") && !field.date) return false;
                   if (field.key === "dcc_clearance_expiry" || field.key === "scc_badge_expiry") return false;
                   return true;
                 })
@@ -815,7 +818,10 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                 {/* First Aid Expiry */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    First Aid Expiry
+                    First Aid Expiry{" "}
+                    {tabAData.council_affiliation !== "DCC" && tabAData.council_affiliation !== "BOTH" && (
+                      <span className="text-slate-400 font-normal">(Optional)</span>
+                    )}
                   </label>
                   <input
                     type="date"
@@ -837,6 +843,21 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                     value={tabAData.autism_awareness_expiry}
                     onChange={(e) =>
                       setTabAData({ ...tabAData, autism_awareness_expiry: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 text-slate-900"
+                  />
+                </div>
+
+                {/* Challenging Behaviour Expiry */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Challenging Behaviour Expiry <span className="text-slate-400 font-normal">(Optional)</span>
+                  </label>
+                  <input
+                    type="date"
+                    value={tabAData.challenging_behaviour_expiry}
+                    onChange={(e) =>
+                      setTabAData({ ...tabAData, challenging_behaviour_expiry: e.target.value })
                     }
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 text-slate-900"
                   />

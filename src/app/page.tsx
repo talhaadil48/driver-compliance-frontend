@@ -11,6 +11,7 @@ import {
   RefreshCw,
   ExternalLink,
   CheckCircle,
+  Search,
 } from "lucide-react";
 import Header from "@/components/Header";
 import StatusBadge from "@/components/StatusBadge";
@@ -24,6 +25,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [alertFilter, setAlertFilter] = useState<string>("ALL");
   const [councilFilter, setCouncilFilter] = useState<string>("ALL");
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
   const loadData = async () => {
     setLoading(true);
@@ -47,6 +49,13 @@ export default function DashboardPage() {
     if (councilFilter !== "ALL") {
       const c = (item.council_affiliation || "NONE").toUpperCase();
       if (c !== councilFilter) return false;
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const matchName = item.driver_name.toLowerCase().includes(q);
+      const matchId = (item.driver_callsign || "").toLowerCase().includes(q);
+      const matchField = item.field_name.toLowerCase().includes(q);
+      if (!matchName && !matchId && !matchField) return false;
     }
     return true;
   });
@@ -98,7 +107,7 @@ export default function DashboardPage() {
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Total Managed Drivers
+                Total Staff
               </span>
               <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
                 <Users className="w-5 h-5" />
@@ -110,7 +119,7 @@ export default function DashboardPage() {
               </span>
               <span className="text-xs text-slate-500">records</span>
             </div>
-            <p className="mt-2 text-xs text-slate-500">Internal company driver database</p>
+            <p className="mt-2 text-xs text-slate-500">Drivers &amp; passenger assistants</p>
           </div>
 
           {/* Compliant Drivers */}
@@ -135,7 +144,7 @@ export default function DashboardPage() {
                 %)
               </span>
             </div>
-            <p className="mt-2 text-xs text-slate-500">All required dates & documents valid</p>
+            <p className="mt-2 text-xs text-slate-500">All required expiry dates valid</p>
           </div>
 
           {/* Expiring Soon */}
@@ -196,6 +205,17 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search name or ID..."
+                className="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44 sm:w-52"
+              />
+            </div>
+
             <select
               value={councilFilter}
               onChange={(e) => setCouncilFilter(e.target.value)}
