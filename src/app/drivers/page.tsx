@@ -24,6 +24,7 @@ export default function DriversPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [typeFilter, setTypeFilter] = useState("ALL");
+  const [councilFilter, setCouncilFilter] = useState("ALL");
   const [showAddModal, setShowAddModal] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
@@ -40,6 +41,7 @@ export default function DriversPage() {
     phone: "",
     address: "",
     notes: "",
+    council_affiliation: "BOTH",
     dbs_update_service_expiry: "",
     safeguarding_expiry: "",
     first_aid_expiry: "",
@@ -94,6 +96,7 @@ export default function DriversPage() {
         phone: formData.phone.trim() || null,
         address: formData.address.trim() || null,
         notes: formData.notes.trim() || null,
+        council_affiliation: formData.council_affiliation || "BOTH",
         dbs_update_service_expiry: formData.dbs_update_service_expiry || null,
         safeguarding_expiry: formData.safeguarding_expiry || null,
         first_aid_expiry: formData.first_aid_expiry || null,
@@ -119,6 +122,7 @@ export default function DriversPage() {
         phone: "",
         address: "",
         notes: "",
+        council_affiliation: "BOTH",
         dbs_update_service_expiry: "",
         safeguarding_expiry: "",
         first_aid_expiry: "",
@@ -176,6 +180,17 @@ export default function DriversPage() {
             </select>
 
             <select
+              value={councilFilter}
+              onChange={(e) => setCouncilFilter(e.target.value)}
+              className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800"
+            >
+              <option value="ALL">Council: All</option>
+              <option value="DCC">DCC</option>
+              <option value="SCC">SCC</option>
+              <option value="BOTH">DCC &amp; SCC</option>
+            </select>
+
+            <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800"
@@ -214,6 +229,7 @@ export default function DriversPage() {
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
               <tr>
                 <th className="py-3.5 px-6">ID</th>
+                <th className="py-3.5 px-6">Council</th>
                 <th className="py-3.5 px-6">Personnel Full Name</th>
                 <th className="py-3.5 px-6">Role / Type</th>
                 <th className="py-3.5 px-6">Compliance Status</th>
@@ -223,15 +239,17 @@ export default function DriversPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {loading && drivers.length === 0 ? (
-                <TableLoader colSpan={6} rows={4} message="Loading fleet personnel roster..." />
-              ) : drivers.length === 0 ? (
+                <TableLoader colSpan={7} rows={4} message="Loading fleet personnel roster..." />
+              ) : drivers.filter((d) => councilFilter === "ALL" || (d.council_affiliation || "BOTH").toUpperCase() === councilFilter).length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400 text-xs">
+                  <td colSpan={7} className="py-8 text-center text-slate-400 text-xs">
                     No records match the current filters.
                   </td>
                 </tr>
               ) : (
-                drivers.map((d) => (
+                drivers
+                  .filter((d) => councilFilter === "ALL" || (d.council_affiliation || "BOTH").toUpperCase() === councilFilter)
+                  .map((d) => (
                   <tr key={d.id} className="hover:bg-slate-50/50 transition">
                     <td className="py-4 px-6 font-mono text-xs">
                       {d.callsign ? (
@@ -247,6 +265,15 @@ export default function DriversPage() {
                       ) : (
                         <span className="text-slate-400 italic">Not set</span>
                       )}
+                    </td>
+                    <td className="py-4 px-6 whitespace-nowrap">
+                      {(() => {
+                        const c = (d.council_affiliation || "BOTH").toUpperCase();
+                        if (c === "DCC") return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">DCC</span>;
+                        if (c === "SCC") return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200">SCC</span>;
+                        if (c === "BOTH") return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">DCC &amp; SCC</span>;
+                        return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">None</span>;
+                      })()}
                     </td>
                     <td className="py-4 px-6">
                       <Link
@@ -404,6 +431,22 @@ export default function DriversPage() {
                       placeholder="e.g. Marcus Vance"
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900"
                     />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Council (DCC / SCC)
+                    </label>
+                    <select
+                      value={formData.council_affiliation}
+                      onChange={(e) => setFormData({ ...formData, council_affiliation: e.target.value })}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900"
+                    >
+                      <option value="DCC">DCC (Derbyshire)</option>
+                      <option value="SCC">SCC (Staffordshire)</option>
+                      <option value="BOTH">DCC &amp; SCC (Both)</option>
+                      <option value="NONE">None</option>
+                    </select>
                   </div>
 
                   <div>

@@ -82,6 +82,7 @@ export interface Driver {
   address?: string | null;
   notes?: string | null;
   is_active: boolean;
+  council_affiliation?: "DCC" | "SCC" | "BOTH" | "NONE" | string;
   
   // Expiry Dates
   dbs_update_service_expiry?: string | null;
@@ -89,6 +90,8 @@ export interface Driver {
   first_aid_expiry?: string | null;
   autism_awareness_expiry?: string | null;
   autism_awareness_expiry_enabled: boolean;
+  dcc_clearance_expiry?: string | null;
+  scc_badge_expiry?: string | null;
 
   created_at?: string;
   updated_at?: string;
@@ -106,6 +109,7 @@ export interface DriverListItem {
   dob?: string | null;
   national_insurance_number?: string | null;
   is_active: boolean;
+  council_affiliation?: "DCC" | "SCC" | "BOTH" | "NONE" | string;
   created_at?: string;
   overall_status: "COMPLIANT" | "EXPIRING_SOON" | "EXPIRED" | "INCOMPLETE";
   overall_color: "green" | "yellow" | "red";
@@ -132,6 +136,7 @@ export interface ExpiryAlertItem {
   driver_name: string;
   driver_type?: string;
   driver_callsign?: string | null;
+  council_affiliation?: string | null;
   field_key: string;
   field_name: string;
   date: string | null;
@@ -147,6 +152,7 @@ export interface MissingDocumentItem {
   driver_name: string;
   driver_type?: string;
   driver_callsign?: string | null;
+  council_affiliation?: string | null;
   document_type_id: number;
   document_name: string;
   code: string;

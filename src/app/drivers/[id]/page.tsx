@@ -65,11 +65,14 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
     phone: "",
     address: "",
     notes: "",
+    council_affiliation: "BOTH",
     dbs_update_service_expiry: "",
     safeguarding_expiry: "",
     first_aid_expiry: "",
     autism_awareness_expiry: "",
     autism_awareness_expiry_enabled: true,
+    dcc_clearance_expiry: "",
+    scc_badge_expiry: "",
   });
 
   // Tab B: Document Upload State
@@ -101,11 +104,14 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
         phone: data.phone || "",
         address: data.address || "",
         notes: data.notes || "",
+        council_affiliation: data.council_affiliation || "BOTH",
         dbs_update_service_expiry: data.dbs_update_service_expiry || "",
         safeguarding_expiry: data.safeguarding_expiry || "",
         first_aid_expiry: data.first_aid_expiry || "",
         autism_awareness_expiry: data.autism_awareness_expiry || "",
         autism_awareness_expiry_enabled: data.autism_awareness_expiry_enabled ?? true,
+        dcc_clearance_expiry: data.dcc_clearance_expiry || "",
+        scc_badge_expiry: data.scc_badge_expiry || "",
       });
     } catch (err) {
       console.error("Failed to load driver details:", err);
@@ -148,11 +154,14 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
         phone: tabAData.phone.trim() || null,
         address: tabAData.address.trim() || null,
         notes: tabAData.notes.trim() || null,
+        council_affiliation: tabAData.council_affiliation || "BOTH",
         dbs_update_service_expiry: tabAData.dbs_update_service_expiry || null,
         safeguarding_expiry: tabAData.safeguarding_expiry || null,
         first_aid_expiry: tabAData.first_aid_expiry || null,
         autism_awareness_expiry: tabAData.autism_awareness_expiry || null,
         autism_awareness_expiry_enabled: tabAData.autism_awareness_expiry_enabled ?? true,
+        dcc_clearance_expiry: tabAData.dcc_clearance_expiry || null,
+        scc_badge_expiry: tabAData.scc_badge_expiry || null,
       };
 
       const updated = await apiFetch<Driver>(`/drivers/${driverId}`, {
@@ -370,6 +379,11 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                     ID: {driver.callsign}
                   </span>
                 )}
+                {driver.council_affiliation && driver.council_affiliation !== "NONE" && (
+                  <span className="px-2.5 py-0.5 rounded-md font-bold text-xs border bg-sky-50 border-sky-200 text-sky-700">
+                    {driver.council_affiliation === "BOTH" ? "DCC & SCC" : driver.council_affiliation}
+                  </span>
+                )}
                 <span>
                   NI:{" "}
                   <strong className="text-slate-700 font-mono">
@@ -470,7 +484,13 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {comp?.fields_evaluation.map((field) => (
+              {comp?.fields_evaluation
+                .filter((field) => {
+                  if (field.key === "autism_awareness_expiry" && !field.date) return false;
+                  if (field.key === "dcc_clearance_expiry" || field.key === "scc_badge_expiry") return false;
+                  return true;
+                })
+                .map((field) => (
                 <div
                   key={field.key}
                   className={`p-3 rounded-xl border flex flex-col justify-between transition ${
@@ -500,6 +520,88 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Council Badges (DCC / SCC) & Expiry Dates */}
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center justify-between">
+              <span>Council Badges &amp; Expiry (DCC / SCC)</span>
+              <span className="text-[11px] font-normal text-slate-400">
+                School contract council clearances
+              </span>
+            </h3>
+
+            {(() => {
+              const council = (driver.council_affiliation || "BOTH").toUpperCase();
+              const dccEval = comp?.fields_evaluation.find((f) => f.key === "dcc_clearance_expiry");
+              const sccEval = comp?.fields_evaluation.find((f) => f.key === "scc_badge_expiry");
+
+              if (council === "NONE") {
+                return (
+                  <p className="text-xs text-slate-400 italic">
+                    No council affiliation assigned. Select DCC or SCC below to track council badge expiry dates.
+                  </p>
+                );
+              }
+
+              return (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {(council === "DCC" || council === "BOTH") && (
+                    <div
+                      className={`p-4 rounded-xl border flex items-center justify-between ${
+                        dccEval?.color === "red"
+                          ? "bg-rose-50/70 border-rose-200"
+                          : dccEval?.color === "yellow"
+                          ? "bg-amber-50/70 border-amber-200"
+                          : dccEval?.color === "green"
+                          ? "bg-emerald-50/70 border-emerald-200"
+                          : "bg-sky-50/60 border-sky-200"
+                      }`}
+                    >
+                      <div>
+                        <div className="text-xl font-black tracking-wide text-slate-900">DCC</div>
+                        <div className="text-[11px] text-slate-500">Derbyshire County Council</div>
+                        <div className="mt-1.5 text-sm font-mono font-bold text-slate-800">
+                          {driver.dcc_clearance_expiry ? (
+                            <>Expiry: {formatDateUK(driver.dcc_clearance_expiry)}</>
+                          ) : (
+                            <span className="text-slate-400 font-sans italic text-xs font-normal">Expiry date not entered</span>
+                          )}
+                        </div>
+                      </div>
+                      {dccEval && <StatusBadge status={dccEval.status} label={dccEval.label} size="sm" />}
+                    </div>
+                  )}
+
+                  {(council === "SCC" || council === "BOTH") && (
+                    <div
+                      className={`p-4 rounded-xl border flex items-center justify-between ${
+                        sccEval?.color === "red"
+                          ? "bg-rose-50/70 border-rose-200"
+                          : sccEval?.color === "yellow"
+                          ? "bg-amber-50/70 border-amber-200"
+                          : sccEval?.color === "green"
+                          ? "bg-emerald-50/70 border-emerald-200"
+                          : "bg-violet-50/60 border-violet-200"
+                      }`}
+                    >
+                      <div>
+                        <div className="text-xl font-black tracking-wide text-slate-900">SCC</div>
+                        <div className="text-[11px] text-slate-500">Staffordshire County Council</div>
+                        <div className="mt-1.5 text-sm font-mono font-bold text-slate-800">
+                          {driver.scc_badge_expiry ? (
+                            <>Expiry: {formatDateUK(driver.scc_badge_expiry)}</>
+                          ) : (
+                            <span className="text-slate-400 font-sans italic text-xs font-normal">Expiry date not entered</span>
+                          )}
+                        </div>
+                      </div>
+                      {sccEval && <StatusBadge status={sccEval.status} label={sccEval.label} size="sm" />}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
 
           {/* Form: Personal Info & Expiry Dates */}
@@ -643,6 +745,22 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 text-slate-900"
                   />
                 </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Council (DCC / SCC)
+                  </label>
+                  <select
+                    value={tabAData.council_affiliation}
+                    onChange={(e) => setTabAData({ ...tabAData, council_affiliation: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-indigo-500 text-slate-900"
+                  >
+                    <option value="DCC">DCC (Derbyshire)</option>
+                    <option value="SCC">SCC (Staffordshire)</option>
+                    <option value="BOTH">DCC &amp; SCC (Both)</option>
+                    <option value="NONE">None</option>
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -706,7 +824,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                 {/* Autism Awareness Expiry */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Autism Awareness Expiry
+                    Autism Awareness Expiry <span className="text-slate-400 font-normal">(Optional)</span>
                   </label>
                   <input
                     type="date"
@@ -717,6 +835,40 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 text-slate-900"
                   />
                 </div>
+
+                {/* DCC Expiry */}
+                {(tabAData.council_affiliation === "DCC" || tabAData.council_affiliation === "BOTH") && (
+                  <div>
+                    <label className="block text-xs font-semibold text-sky-700 mb-1">
+                      DCC Expiry Date
+                    </label>
+                    <input
+                      type="date"
+                      value={tabAData.dcc_clearance_expiry}
+                      onChange={(e) =>
+                        setTabAData({ ...tabAData, dcc_clearance_expiry: e.target.value })
+                      }
+                      className="w-full px-3 py-2 bg-sky-50/50 border border-sky-200 rounded-xl text-xs focus:ring-2 focus:ring-sky-500 text-slate-900"
+                    />
+                  </div>
+                )}
+
+                {/* SCC Expiry */}
+                {(tabAData.council_affiliation === "SCC" || tabAData.council_affiliation === "BOTH") && (
+                  <div>
+                    <label className="block text-xs font-semibold text-violet-700 mb-1">
+                      SCC Expiry Date
+                    </label>
+                    <input
+                      type="date"
+                      value={tabAData.scc_badge_expiry}
+                      onChange={(e) =>
+                        setTabAData({ ...tabAData, scc_badge_expiry: e.target.value })
+                      }
+                      className="w-full px-3 py-2 bg-violet-50/50 border border-violet-200 rounded-xl text-xs focus:ring-2 focus:ring-violet-500 text-slate-900"
+                    />
+                  </div>
+                )}
               </div>
             </div>
 

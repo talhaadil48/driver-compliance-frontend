@@ -23,6 +23,7 @@ export default function DashboardPage() {
   const [expiryAlerts, setExpiryAlerts] = useState<ExpiryAlertItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [alertFilter, setAlertFilter] = useState<string>("ALL");
+  const [councilFilter, setCouncilFilter] = useState<string>("ALL");
 
   const loadData = async () => {
     setLoading(true);
@@ -42,8 +43,12 @@ export default function DashboardPage() {
   }, []);
 
   const filteredAlerts = expiryAlerts.filter((item) => {
-    if (alertFilter === "ALL") return true;
-    return item.status === alertFilter;
+    if (alertFilter !== "ALL" && item.status !== alertFilter) return false;
+    if (councilFilter !== "ALL") {
+      const c = (item.council_affiliation || "BOTH").toUpperCase();
+      if (c !== councilFilter) return false;
+    }
+    return true;
   });
 
   return (
@@ -190,7 +195,19 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <div className="flex items-center space-x-2 overflow-x-auto pb-1 sm:pb-0">
+          <div className="flex flex-wrap items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+            <select
+              value={councilFilter}
+              onChange={(e) => setCouncilFilter(e.target.value)}
+              aria-label="Filter by Council"
+              className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+            >
+              <option value="ALL">Council: All</option>
+              <option value="DCC">DCC</option>
+              <option value="SCC">SCC</option>
+              <option value="BOTH">DCC &amp; SCC</option>
+            </select>
+
             {["ALL", "EXPIRED", "EXPIRING_SOON", "MISSING"].map((f) => (
               <button
                 key={f}
@@ -214,7 +231,9 @@ export default function DashboardPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
               <tr>
-                <th className="py-3 px-6">Personnel Name</th>
+                <th className="py-3 px-6">Council</th>
+                <th className="py-3 px-6">Driver ID</th>
+                <th className="py-3 px-6">Name</th>
                 <th className="py-3 px-6">Field / Certification</th>
                 <th className="py-3 px-6">Expiry Date</th>
                 <th className="py-3 px-6">Status Indicator</th>
@@ -223,30 +242,53 @@ export default function DashboardPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {loading && expiryAlerts.length === 0 ? (
-                <TableLoader colSpan={5} rows={3} message="Evaluating certifications & expiry alerts..." />
+                <TableLoader colSpan={7} rows={3} message="Evaluating certifications & expiry alerts..." />
               ) : filteredAlerts.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-slate-400 text-xs">
+                  <td colSpan={7} className="py-8 text-center text-slate-400 text-xs">
                     No active expiry alerts found under this filter.
                   </td>
                 </tr>
               ) : (
-                filteredAlerts.map((alert, idx) => (
+                filteredAlerts.map((alert, idx) => {
+                  const council = (alert.council_affiliation || "BOTH").toUpperCase();
+                  return (
                   <tr key={`${alert.driver_id}-${alert.field_key}-${idx}`} className="hover:bg-slate-50/50 transition">
-                    <td className="py-3.5 px-6 font-semibold text-slate-900">
-                      <div className="flex items-center space-x-2">
-                        <span>{alert.driver_name}</span>
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
-                            alert.driver_type === "Passenger"
-                              ? "bg-purple-50 border-purple-200 text-purple-700"
-                              : "bg-blue-50 border-blue-200 text-blue-700"
-                          }`}
-                        >
-                          {alert.driver_type || "Driver"}
-                          {alert.driver_callsign ? ` #${alert.driver_callsign}` : ""}
+                    <td className="py-3.5 px-6 whitespace-nowrap">
+                      {council === "DCC" && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                          DCC
                         </span>
-                      </div>
+                      )}
+                      {council === "SCC" && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200">
+                          SCC
+                        </span>
+                      )}
+                      {council === "BOTH" && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                          DCC &amp; SCC
+                        </span>
+                      )}
+                      {council === "NONE" && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
+                          None
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-6 font-mono text-xs font-bold text-slate-800 whitespace-nowrap">
+                      {alert.driver_callsign ? (
+                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-800">
+                          {alert.driver_callsign}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 italic font-sans font-normal">—</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-6 font-semibold text-slate-900 whitespace-nowrap">
+                      <Link href={`/drivers/${alert.driver_id}`} className="hover:text-indigo-600 transition">
+                        {alert.driver_name}
+                      </Link>
                     </td>
                     <td className="py-3.5 px-6 font-medium">
                       {alert.field_name}
@@ -267,7 +309,8 @@ export default function DashboardPage() {
                       </Link>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>

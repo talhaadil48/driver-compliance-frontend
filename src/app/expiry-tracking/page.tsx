@@ -21,6 +21,7 @@ export default function ExpiryTrackingPage() {
   const [alerts, setAlerts] = useState<ExpiryAlertItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [councilFilter, setCouncilFilter] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
 
   const loadAlerts = async () => {
@@ -43,10 +44,15 @@ export default function ExpiryTrackingPage() {
   }, [statusFilter]);
 
   const filteredAlerts = alerts.filter((item) => {
+    if (councilFilter !== "ALL") {
+      const c = (item.council_affiliation || "BOTH").toUpperCase();
+      if (c !== councilFilter) return false;
+    }
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
     return (
       item.driver_name.toLowerCase().includes(q) ||
+      (item.driver_callsign || "").toLowerCase().includes(q) ||
       item.field_name.toLowerCase().includes(q)
     );
   });
@@ -148,6 +154,17 @@ export default function ExpiryTrackingPage() {
           </div>
 
           <select
+            value={councilFilter}
+            onChange={(e) => setCouncilFilter(e.target.value)}
+            className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold cursor-pointer"
+          >
+            <option value="ALL">Council: All</option>
+            <option value="DCC">DCC</option>
+            <option value="SCC">SCC</option>
+            <option value="BOTH">DCC &amp; SCC</option>
+          </select>
+
+          <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold cursor-pointer"
@@ -174,7 +191,9 @@ export default function ExpiryTrackingPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
               <tr>
-                <th className="py-3.5 px-6">Personnel Name</th>
+                <th className="py-3.5 px-6">Council</th>
+                <th className="py-3.5 px-6">Driver ID</th>
+                <th className="py-3.5 px-6">Name</th>
                 <th className="py-3.5 px-6">Field / Certification</th>
                 <th className="py-3.5 px-6">Recorded Date</th>
                 <th className="py-3.5 px-6">Urgency Status</th>
@@ -183,30 +202,53 @@ export default function ExpiryTrackingPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {loading && alerts.length === 0 ? (
-                <TableLoader colSpan={5} rows={4} message="Scanning fleet rosters for expiry deadlines..." />
+                <TableLoader colSpan={7} rows={4} message="Scanning fleet rosters for expiry deadlines..." />
               ) : filteredAlerts.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-slate-400 text-xs">
+                  <td colSpan={7} className="py-8 text-center text-slate-400 text-xs">
                     No expiry records match current filters.
                   </td>
                 </tr>
               ) : (
-                filteredAlerts.map((item, idx) => (
+                filteredAlerts.map((item, idx) => {
+                  const council = (item.council_affiliation || "BOTH").toUpperCase();
+                  return (
                   <tr key={`${item.driver_id}-${item.field_key}-${idx}`} className="hover:bg-slate-50/50 transition">
-                    <td className="py-3.5 px-6 font-semibold text-slate-900">
-                      <div className="flex items-center space-x-2">
-                        <span>{item.driver_name}</span>
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
-                            item.driver_type === "Passenger"
-                              ? "bg-purple-50 border-purple-200 text-purple-700"
-                              : "bg-blue-50 border-blue-200 text-blue-700"
-                          }`}
-                        >
-                          {item.driver_type || "Driver"}
-                          {item.driver_callsign ? ` #${item.driver_callsign}` : ""}
+                    <td className="py-3.5 px-6 whitespace-nowrap">
+                      {council === "DCC" && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                          DCC
                         </span>
-                      </div>
+                      )}
+                      {council === "SCC" && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200">
+                          SCC
+                        </span>
+                      )}
+                      {council === "BOTH" && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                          DCC &amp; SCC
+                        </span>
+                      )}
+                      {council === "NONE" && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
+                          None
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-6 font-mono text-xs font-bold text-slate-800 whitespace-nowrap">
+                      {item.driver_callsign ? (
+                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-800">
+                          {item.driver_callsign}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 italic font-sans font-normal">—</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-6 font-semibold text-slate-900 whitespace-nowrap">
+                      <Link href={`/drivers/${item.driver_id}`} className="hover:text-indigo-600 transition">
+                        {item.driver_name}
+                      </Link>
                     </td>
                     <td className="py-3.5 px-6 font-medium">
                       {item.field_name}
@@ -227,7 +269,8 @@ export default function ExpiryTrackingPage() {
                       </Link>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
