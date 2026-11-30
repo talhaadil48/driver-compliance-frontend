@@ -65,6 +65,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
     phone: "",
     address: "",
     notes: "",
+    is_active: true,
     council_affiliation: "NONE",
     dbs_update_service_expiry: "",
     safeguarding_expiry: "",
@@ -105,6 +106,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
         phone: data.phone || "",
         address: data.address || "",
         notes: data.notes || "",
+        is_active: data.is_active ?? true,
         council_affiliation: data.council_affiliation || "NONE",
         dbs_update_service_expiry: data.dbs_update_service_expiry || "",
         safeguarding_expiry: data.safeguarding_expiry || "",
@@ -156,6 +158,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
         phone: tabAData.phone.trim() || null,
         address: tabAData.address.trim() || null,
         notes: tabAData.notes.trim() || null,
+        is_active: tabAData.is_active,
         council_affiliation: tabAData.council_affiliation || "NONE",
         dbs_update_service_expiry: tabAData.dbs_update_service_expiry || null,
         safeguarding_expiry: tabAData.safeguarding_expiry || null,
@@ -360,6 +363,11 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                   status={comp?.overall_status || "INCOMPLETE"}
                   label={comp?.overall_badge}
                 />
+                {!driver.is_active && (
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-300">
+                    Not Active (Archived)
+                  </span>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-slate-500">
                 <span
@@ -768,6 +776,24 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                     <option value="SCC">SCC (Staffordshire)</option>
                     <option value="BOTH">DCC &amp; SCC (Both)</option>
                     <option value="NONE">None</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Account Status (Active / Not Active)
+                  </label>
+                  <select
+                    value={tabAData.is_active ? "ACTIVE" : "INACTIVE"}
+                    onChange={(e) => setTabAData({ ...tabAData, is_active: e.target.value === "ACTIVE" })}
+                    className={`w-full px-3 py-2 border rounded-xl text-xs font-semibold focus:ring-2 focus:ring-indigo-500 ${
+                      tabAData.is_active
+                        ? "bg-emerald-50/50 border-emerald-200 text-emerald-800"
+                        : "bg-slate-100 border-slate-300 text-slate-700"
+                    }`}
+                  >
+                    <option value="ACTIVE">Active (Shown on Dashboard)</option>
+                    <option value="INACTIVE">Not Active (Hidden from Dashboard)</option>
                   </select>
                 </div>
               </div>

@@ -25,6 +25,7 @@ export default function DriversPage() {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [typeFilter, setTypeFilter] = useState("ALL");
   const [councilFilter, setCouncilFilter] = useState("ALL");
+  const [activeFilter, setActiveFilter] = useState("ACTIVE");
   const [showAddModal, setShowAddModal] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
@@ -58,6 +59,7 @@ export default function DriversPage() {
       if (searchQuery.trim()) params.append("q", searchQuery.trim());
       if (statusFilter !== "ALL") params.append("status_filter", statusFilter);
       if (typeFilter !== "ALL") params.append("type_filter", typeFilter);
+      params.append("active_filter", activeFilter);
 
       const res = await apiFetch<DriverListItem[]>(`/drivers?${params.toString()}`);
       setDrivers(res);
@@ -73,7 +75,7 @@ export default function DriversPage() {
       loadDrivers();
     }, 250);
     return () => clearTimeout(timer);
-  }, [searchQuery, statusFilter, typeFilter]);
+  }, [searchQuery, statusFilter, typeFilter, activeFilter]);
 
   const handleCreateDriver = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -192,6 +194,16 @@ export default function DriversPage() {
             </select>
 
             <select
+              value={activeFilter}
+              onChange={(e) => setActiveFilter(e.target.value)}
+              className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800"
+            >
+              <option value="ACTIVE">Status: Active</option>
+              <option value="INACTIVE">Status: Not Active</option>
+              <option value="ALL">Status: All</option>
+            </select>
+
+            <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800"
@@ -273,6 +285,11 @@ export default function DriversPage() {
                         className="font-bold text-slate-900 hover:text-indigo-600 flex items-center space-x-2"
                       >
                         <span>{d.full_name}</span>
+                        {!d.is_active && (
+                          <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-slate-100 text-slate-500 border border-slate-200">
+                            Not Active
+                          </span>
+                        )}
                         <ExternalLink className="w-3.5 h-3.5 opacity-50" />
                       </Link>
                     </td>
