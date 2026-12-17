@@ -7,8 +7,10 @@ import {
   X,
 } from "lucide-react";
 import Header from "@/components/Header";
+import SortableHeader from "@/components/SortableHeader";
 import { TableLoader, ButtonLoader } from "@/components/Loaders";
 import { apiFetch } from "@/lib/api";
+import { SortConfig, getNextSortConfig, sortRows } from "@/lib/sort";
 import { StaffUser } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 
@@ -16,6 +18,7 @@ export default function StaffSettingsPage() {
   const { staffUser: currentAdmin } = useAuth();
   const [staffList, setStaffList] = useState<StaffUser[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sortConfig, setSortConfig] = useState<SortConfig | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
 
   // Form State
@@ -128,10 +131,10 @@ export default function StaffSettingsPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
               <tr>
-                <th className="py-3.5 px-6">Staff Member</th>
-                <th className="py-3.5 px-6">Email Address</th>
-                <th className="py-3.5 px-6">Role</th>
-                <th className="py-3.5 px-6">Account Status</th>
+                <SortableHeader label="Staff Member" sortKey="full_name" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} />
+                <SortableHeader label="Email Address" sortKey="email" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} />
+                <SortableHeader label="Role" sortKey="role" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} />
+                <SortableHeader label="Account Status" sortKey="is_active" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} />
                 <th className="py-3.5 px-6 text-right">Actions</th>
               </tr>
             </thead>
@@ -139,7 +142,20 @@ export default function StaffSettingsPage() {
               {loading ? (
                 <TableLoader colSpan={5} rows={3} message="Loading authorized staff accounts..." />
               ) : (
-                staffList.map((member) => (
+                sortRows(staffList, sortConfig, (member, key) => {
+                  switch (key) {
+                    case "full_name":
+                      return member.full_name;
+                    case "email":
+                      return member.email;
+                    case "role":
+                      return member.role;
+                    case "is_active":
+                      return member.is_active;
+                    default:
+                      return null;
+                  }
+                }).map((member) => (
                   <tr key={member.id} className="hover:bg-slate-50/50 transition">
                     <td className="py-4 px-6 font-bold text-slate-900 flex items-center space-x-3">
                       <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">

@@ -3,13 +3,16 @@
 import React, { useEffect, useState } from "react";
 import { FileText, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
 import Header from "@/components/Header";
+import SortableHeader from "@/components/SortableHeader";
 import { TableLoader } from "@/components/Loaders";
 import { apiFetch } from "@/lib/api";
+import { SortConfig, getNextSortConfig, sortRows } from "@/lib/sort";
 import { DocumentType } from "@/types";
 
 export default function DocumentTypesPage() {
   const [docTypes, setDocTypes] = useState<DocumentType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sortConfig, setSortConfig] = useState<SortConfig | null>(null);
 
   const loadDocTypes = async () => {
     setLoading(true);
@@ -59,11 +62,11 @@ export default function DocumentTypesPage() {
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
                 <th className="py-3.5 px-4">#</th>
-                <th className="py-3.5 px-4">Document Name</th>
-                <th className="py-3.5 px-4">Code</th>
-                <th className="py-3.5 px-4">Description</th>
-                <th className="py-3.5 px-4 text-center">Requires Expiry</th>
-                <th className="py-3.5 px-4 text-center">Mandatory</th>
+                <SortableHeader label="Document Name" sortKey="name" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} className="py-3.5 px-4" />
+                <SortableHeader label="Code" sortKey="code" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} className="py-3.5 px-4" />
+                <SortableHeader label="Description" sortKey="description" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} className="py-3.5 px-4" />
+                <SortableHeader label="Requires Expiry" sortKey="requires_expiry" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} className="py-3.5 px-4 text-center" align="center" />
+                <SortableHeader label="Mandatory" sortKey="is_mandatory" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} className="py-3.5 px-4 text-center" align="center" />
                 <th className="py-3.5 px-4 text-right">Type</th>
               </tr>
             </thead>
@@ -77,7 +80,22 @@ export default function DocumentTypesPage() {
                   </td>
                 </tr>
               ) : (
-                docTypes.map((dt, idx) => (
+                sortRows(docTypes, sortConfig, (dt, key) => {
+                  switch (key) {
+                    case "name":
+                      return dt.name;
+                    case "code":
+                      return dt.code;
+                    case "description":
+                      return dt.description;
+                    case "requires_expiry":
+                      return dt.requires_expiry;
+                    case "is_mandatory":
+                      return dt.is_mandatory;
+                    default:
+                      return null;
+                  }
+                }).map((dt, idx) => (
                   <tr key={dt.id} className="hover:bg-slate-50/70 transition">
                     <td className="py-3.5 px-4 font-mono text-slate-400">{idx + 1}</td>
                     <td className="py-3.5 px-4 font-bold text-slate-900">{dt.name}</td>

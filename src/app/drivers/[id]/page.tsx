@@ -23,6 +23,7 @@ import {
   Search,
 } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
+import SortableHeader from "@/components/SortableHeader";
 import { PageLoader, ButtonLoader } from "@/components/Loaders";
 import {
   apiFetch,
@@ -32,6 +33,7 @@ import {
   getDocumentDownloadUrl,
   formatDateUK,
 } from "@/lib/api";
+import { SortConfig, getNextSortConfig, sortRows } from "@/lib/sort";
 import { Driver, DocumentSlotSummary, DriverAuditLog } from "@/types";
 
 export default function DriverDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -51,6 +53,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
   const [loadingAudit, setLoadingAudit] = useState(false);
   const [auditFilter, setAuditFilter] = useState("ALL");
   const [auditSearch, setAuditSearch] = useState("");
+  const [auditSortConfig, setAuditSortConfig] = useState<SortConfig | null>(null);
 
   // Tab A Form State
   const [tabAData, setTabAData] = useState({
@@ -1202,17 +1205,17 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
                     <tr>
-                      <th className="py-3.5 px-6">Timestamp (UK)</th>
-                      <th className="py-3.5 px-6">Changed By</th>
-                      <th className="py-3.5 px-6">Change Type</th>
-                      <th className="py-3.5 px-6">Field / Document</th>
-                      <th className="py-3.5 px-6">Previous Value</th>
-                      <th className="py-3.5 px-6">New Value</th>
+                      <SortableHeader label="Timestamp (UK)" sortKey="created_at" sortConfig={auditSortConfig} onSort={(k) => setAuditSortConfig(getNextSortConfig(auditSortConfig, k))} />
+                      <SortableHeader label="Changed By" sortKey="staff_name" sortConfig={auditSortConfig} onSort={(k) => setAuditSortConfig(getNextSortConfig(auditSortConfig, k))} />
+                      <SortableHeader label="Change Type" sortKey="action_type" sortConfig={auditSortConfig} onSort={(k) => setAuditSortConfig(getNextSortConfig(auditSortConfig, k))} />
+                      <SortableHeader label="Field / Document" sortKey="field_name" sortConfig={auditSortConfig} onSort={(k) => setAuditSortConfig(getNextSortConfig(auditSortConfig, k))} />
+                      <SortableHeader label="Previous Value" sortKey="old_value" sortConfig={auditSortConfig} onSort={(k) => setAuditSortConfig(getNextSortConfig(auditSortConfig, k))} />
+                      <SortableHeader label="New Value" sortKey="new_value" sortConfig={auditSortConfig} onSort={(k) => setAuditSortConfig(getNextSortConfig(auditSortConfig, k))} />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-slate-700">
-                    {auditLogs
-                      .filter((log) => {
+                    {sortRows(
+                      auditLogs.filter((log) => {
                         if (auditFilter === "FIELD_UPDATE" && log.action_type !== "FIELD_UPDATE") return false;
                         if (auditFilter === "DOCUMENT" && !["DOCUMENT_UPLOAD", "DOCUMENT_REPLACE", "DOCUMENT_DELETE"].includes(log.action_type)) return false;
                         if (auditFilter === "DRIVER_CREATED" && log.action_type !== "DRIVER_CREATED") return false;
@@ -1226,8 +1229,27 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                           if (!matchStaff && !matchField && !matchOld && !matchNew && !matchNotes) return false;
                         }
                         return true;
-                      })
-                      .map((log) => {
+                      }),
+                      auditSortConfig,
+                      (log, key) => {
+                        switch (key) {
+                          case "created_at":
+                            return log.created_at;
+                          case "staff_name":
+                            return log.staff_name;
+                          case "action_type":
+                            return log.action_type;
+                          case "field_name":
+                            return log.field_name;
+                          case "old_value":
+                            return log.old_value;
+                          case "new_value":
+                            return log.new_value;
+                          default:
+                            return null;
+                        }
+                      }
+                    ).map((log) => {
                         const dateObj = new Date(log.created_at);
                         const timeStr = !isNaN(dateObj.getTime())
                           ? dateObj.toLocaleString("en-GB", {

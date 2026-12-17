@@ -14,8 +14,10 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import StatusBadge from "@/components/StatusBadge";
+import SortableHeader from "@/components/SortableHeader";
 import { TableLoader, ButtonLoader } from "@/components/Loaders";
 import { apiFetch } from "@/lib/api";
+import { SortConfig, getNextSortConfig, sortRows } from "@/lib/sort";
 import { DriverListItem } from "@/types";
 
 export default function DriversPage() {
@@ -26,6 +28,7 @@ export default function DriversPage() {
   const [typeFilter, setTypeFilter] = useState("ALL");
   const [councilFilter, setCouncilFilter] = useState("ALL");
   const [activeFilter, setActiveFilter] = useState("ACTIVE");
+  const [sortConfig, setSortConfig] = useState<SortConfig | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
@@ -241,12 +244,12 @@ export default function DriversPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
               <tr>
-                <th className="py-3.5 px-6">ID</th>
-                <th className="py-3.5 px-6">Personnel Full Name</th>
-                <th className="py-3.5 px-6">Council</th>
-                <th className="py-3.5 px-6">Role / Type</th>
-                <th className="py-3.5 px-6">Compliance Status</th>
-                <th className="py-3.5 px-6">Uploaded Docs</th>
+                <SortableHeader label="ID" sortKey="callsign" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} />
+                <SortableHeader label="Personnel Full Name" sortKey="full_name" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} />
+                <SortableHeader label="Council" sortKey="council_affiliation" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} />
+                <SortableHeader label="Role / Type" sortKey="type" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} />
+                <SortableHeader label="Compliance Status" sortKey="overall_status" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} />
+                <SortableHeader label="Uploaded Docs" sortKey="documents_count" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} />
                 <th className="py-3.5 px-6 text-right">Actions</th>
               </tr>
             </thead>
@@ -260,9 +263,28 @@ export default function DriversPage() {
                   </td>
                 </tr>
               ) : (
-                drivers
-                  .filter((d) => councilFilter === "ALL" || (d.council_affiliation || "NONE").toUpperCase() === councilFilter)
-                  .map((d) => (
+                sortRows(
+                  drivers.filter((d) => councilFilter === "ALL" || (d.council_affiliation || "NONE").toUpperCase() === councilFilter),
+                  sortConfig,
+                  (d, key) => {
+                    switch (key) {
+                      case "callsign":
+                        return d.callsign;
+                      case "full_name":
+                        return d.full_name;
+                      case "council_affiliation":
+                        return d.council_affiliation || "NONE";
+                      case "type":
+                        return d.type || "Driver";
+                      case "overall_status":
+                        return d.overall_status;
+                      case "documents_count":
+                        return d.documents_count;
+                      default:
+                        return null;
+                    }
+                  }
+                ).map((d) => (
                   <tr key={d.id} className="hover:bg-slate-50/50 transition">
                     <td className="py-4 px-6 font-mono text-xs">
                       {d.callsign ? (

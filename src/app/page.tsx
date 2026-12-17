@@ -15,7 +15,9 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import StatusBadge from "@/components/StatusBadge";
+import SortableHeader from "@/components/SortableHeader";
 import { apiFetch, formatDateUK } from "@/lib/api";
+import { SortConfig, getNextSortConfig, sortRows } from "@/lib/sort";
 import { CardSkeleton, TableLoader } from "@/components/Loaders";
 import { DashboardStats, ExpiryAlertItem, DashboardOverview } from "@/types";
 
@@ -26,6 +28,7 @@ export default function DashboardPage() {
   const [alertFilter, setAlertFilter] = useState<string>("ALL");
   const [councilFilter, setCouncilFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [sortConfig, setSortConfig] = useState<SortConfig | null>(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -58,6 +61,25 @@ export default function DashboardPage() {
       if (!matchName && !matchId && !matchField) return false;
     }
     return true;
+  });
+
+  const sortedAlerts = sortRows(filteredAlerts, sortConfig, (item, key) => {
+    switch (key) {
+      case "driver_callsign":
+        return item.driver_callsign;
+      case "driver_name":
+        return item.driver_name;
+      case "council_affiliation":
+        return item.council_affiliation || "NONE";
+      case "field_name":
+        return item.field_name;
+      case "date":
+        return item.date;
+      case "status":
+        return item.status;
+      default:
+        return null;
+    }
   });
 
   return (
@@ -252,26 +274,26 @@ export default function DashboardPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
               <tr>
-                <th className="py-3 px-6">Driver ID</th>
-                <th className="py-3 px-6">Name</th>
-                <th className="py-3 px-6">Council</th>
-                <th className="py-3 px-6">Field / Certification</th>
-                <th className="py-3 px-6">Expiry Date</th>
-                <th className="py-3 px-6">Status Indicator</th>
+                <SortableHeader label="Driver ID" sortKey="driver_callsign" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} className="py-3 px-6" />
+                <SortableHeader label="Name" sortKey="driver_name" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} className="py-3 px-6" />
+                <SortableHeader label="Council" sortKey="council_affiliation" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} className="py-3 px-6" />
+                <SortableHeader label="Field / Certification" sortKey="field_name" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} className="py-3 px-6" />
+                <SortableHeader label="Expiry Date" sortKey="date" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} className="py-3 px-6" />
+                <SortableHeader label="Status Indicator" sortKey="status" sortConfig={sortConfig} onSort={(k) => setSortConfig(getNextSortConfig(sortConfig, k))} className="py-3 px-6" />
                 <th className="py-3 px-6 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {loading && expiryAlerts.length === 0 ? (
                 <TableLoader colSpan={7} rows={3} message="Evaluating certifications & expiry alerts..." />
-              ) : filteredAlerts.length === 0 ? (
+              ) : sortedAlerts.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-slate-400 text-xs">
                     No active expiry alerts found under this filter.
                   </td>
                 </tr>
               ) : (
-                filteredAlerts.map((alert, idx) => {
+                sortedAlerts.map((alert, idx) => {
                   const council = (alert.council_affiliation || "NONE").toUpperCase();
                   return (
                   <tr key={`${alert.driver_id}-${alert.field_key}-${idx}`} className="hover:bg-slate-50/50 transition">
